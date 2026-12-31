@@ -93,7 +93,7 @@ python3 scripts/build_data.py --pool   # + 전체 8,145,060개 조합에서 모�
 ```
 index.html            앱 셸 (4개 탭 + 하단 내비게이션)
 css/style.css         테마 · 레이아웃 · 컴포넌트
-js/engine.js          통계 분석 · 4개 모드 추천 엔진 · 당첨 대조 (Node/quikjs에서도 실행 가능)
+js/engine.js          통계 분석 · 4개 모드 추천 엔진 · 당첨 대조 (브라우저 · Node · quickjs에서 실행 가능)
 js/app.js             UI 렌더링 · SVG 차트 · 보관함 · 이벤트
 data/lotto_history.json  검증된 1~1256회 당첨번호
 scripts/build_data.py 수집·검증·대조 스크립트

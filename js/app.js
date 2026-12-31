@@ -130,7 +130,7 @@
     var t = nextDrawTarget();
     var now = Date.now();
     var p = kstParts(t.time);
-    var dateLabel = pad2(p.mo) + '월 ' + pad2(p.d) + '일 (' + p.wd + ') ' + pad2(p.h) + ':' + pad2(p.mi);
+    var dateLabel = pad2(p.mo) + '.' + pad2(p.d) + ' (' + p.wd + ') ' + pad2(p.h) + ':' + pad2(p.mi);
     if (now < t.time) {
       var diff = t.time - now;
       var d = Math.floor(diff / 86400000);
