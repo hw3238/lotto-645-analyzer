@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="color-scheme" content="dark">
+  <title>로또 6/45 분석·추천 — LOTTO 6/45 ANALYZER</title>
+  <meta name="description" content="동행복권 로또 6/45 전 회차(1~1256회) 실데이터 통계 분석과 4가지 모드의 번호 추천, 당첨 대조, 고정수·제외수 설정을 제공하는 웹 앱.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="top-accent" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="40" height="40">
+          <defs>
+            <radialGradient id="bmG" cx="35%" cy="28%" r="80%">
+              <stop offset="0" stop-color="#e6ff9c"/><stop offset=".5" stop-color="#b4f82d"/><stop offset="1" stop-color="#5d8a09"/>
+            </radialGradient>
+          </defs>
+          <rect x="1" y="1" width="42" height="42" rx="12" fill="#121826" stroke="rgba(180,248,45,.45)"/>
+          <circle cx="22" cy="22" r="13" fill="url(#bmG)"/>
+          <text x="22" y="26.5" text-anchor="middle" font-size="12" font-weight="800" fill="#0c1200" font-family="Pretendard, Arial, sans-serif">645</text>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <div class="brand-title">LOTTO <em>6/45</em> <span>ANALYZER</span></div>
+        <div class="brand-sub">동행복권 전 회차 통계 분석 · 번호 추천</div>
+      </div>
+    </div>
+    <div class="data-pill" id="dataPill"><i></i><span>데이터 불러오는 중…</span></div>
+  </header>
+
+  <main id="main">
+    <!-- ===================== 추천 ===================== -->
+    <section class="tab-panel" id="tab-recommend" data-panel="recommend">
+      <div class="card note-card">
+        <div class="note-badge">STATISTICAL NOTE</div>
+        <p>로또 6/45는 매 회차 <strong>독립적인 균등 추첨</strong>입니다. 어떤 6개 조합이든 당첨 확률은 정확히 <strong class="mono">1 / 8,145,060</strong>으로 같고, 과거 데이터가 당첨 확률을 높여 주지는 않습니다. 이 앱은 ① 역대 1,256회의 실제 분포에 맞춘 조합 필터, ② 미출현·고빈도 번호 가중치, ③ 당첨 시 분배금을 지키는 독식 회피 설계를 제공하는 <strong>참고 도구</strong>입니다.</p>
+      </div>
+
+      <div class="card hero" id="hero"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>추천 모드</h2>
+          <span class="hint">4가지 전략</span>
+        </div>
+        <div class="mode-grid" id="modeGrid" role="tablist" aria-label="추천 모드"></div>
+        <div class="mode-desc" id="modeDesc"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>고정수 · 제외수</h2>
+          <button class="ghost-btn" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterBody">펼치기</button>
+        </div>
+        <div class="filter-summary" id="filterSummary"></div>
+        <div class="filter-body" id="filterBody" hidden>
+          <p class="hint">번호를 한 번 누르면 <span class="lime">고정수</span>, 두 번 누르면 <span class="red">제외수</span>, 세 번 누르면 해제됩니다. 고정수는 최대 5개까지.</p>
+          <div class="num-grid" id="filterGrid"></div>
+          <div class="row-end"><button class="ghost-btn" id="filterReset" type="button">고정수·제외수 초기화</button></div>
+        </div>
+      </div>
+
+      <div class="card result-card">
+        <div class="card-head">
+          <h2>추천 번호 5게임</h2>
+          <span class="hint" id="resultMode"></span>
+        </div>
+        <div class="games" id="games"></div>
+        <div class="result-actions">
+          <button class="btn primary" id="btnRegen" type="button">↻ 다시 뽑기</button>
+          <button class="btn" id="btnCopyAll" type="button">5게임 복사</button>
+          <button class="btn" id="btnSaveAll" type="button">모두 저장</button>
+        </div>
+        <div class="mode-note" id="modeNote"></div>
+        <p class="fineprint">※ 당첨 확률은 어느 조합이나 1/8,145,060으로 같습니다. 추천은 통계적 참고용이며 당첨을 보장하지 않습니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 분석 ===================== -->
+    <section class="tab-panel" id="tab-stats" data-panel="stats" hidden>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-head"><h2>번호별 출현 빈도</h2><span class="hint">1–45 · 전 회차</span></div>
+        <div class="chart-scroll">
+          <svg id="chartFreq" class="chart chart-freq" role="img" aria-label="번호별 출현 빈도 막대 차트"></svg>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="dot hot"></i>고빈도 TOP 5</span>
+          <span class="legend-item"><i class="dot cold"></i>저빈도 BOTTOM 5</span>
+          <span class="legend-item"><i class="dot mean"></i>평균</span>
+          <span class="legend-item">Y축 130회부터</span>
+          <span class="legend-item legend-hint">좌우 스크롤 · 막대를 누르면 상세</span>
+        </div>
+        <div class="chart-info" id="freqInfo">막대를 누르면 해당 번호의 상세가 표시됩니다.</div>
+        <p class="insight" id="freqInsight"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>미출현 회차 순위</h2><span class="hint">마지막 출현 이후 경과</span></div>
+        <div class="gap-list" id="gapList"></div>
+        <p class="insight" id="gapInsight"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>합계 분포</h2><span class="hint">구간 폭 20</span></div>
+        <div class="stat-chips" id="sumChips"></div>
+        <svg id="chartSum" class="chart chart-sum" role="img" aria-label="당첨번호 합계 분포 히스토그램"></svg>
+        <p class="insight" id="sumInsight"></p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2>홀 : 짝</h2></div>
+          <div class="ratio-list" id="oddEvenList"></div>
+          <p class="insight" id="oddInsight"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>저 : 고</h2><span class="hint">1–22 / 23–45</span></div>
+          <div class="ratio-list" id="lowHighList"></div>
+          <p class="insight" id="lowInsight"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>구간(십 단위) 분포</h2><span class="hint">전체 추첨 번호 비중</span></div>
+        <div class="dec-chart" id="decChart"></div>
+        <p class="insight" id="decInsight"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>AC 값 분포</h2><span class="hint">조합의 산포도 · 0~10</span></div>
+        <div class="bar-rows" id="acChart"></div>
+        <p class="insight" id="acInsight"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>최근 52회 핫 · 콜드</h2><span class="hint">최근 52회 출현 횟수</span></div>
+        <div class="hc-wrap" id="recentHotCold"></div>
+        <p class="insight" id="hcInsight"></p>
+      </div>
+    </section>
+
+    <!-- ===================== 조회 ===================== -->
+    <section class="tab-panel" id="tab-lookup" data-panel="lookup" hidden>
+      <div class="card">
+        <div class="card-head"><h2>회차별 당첨번호 조회</h2><span class="hint" id="lookupRange"></span></div>
+        <form class="round-form" id="roundForm">
+          <input id="roundInput" type="number" inputmode="numeric" placeholder="회차 입력 (1–1256)" autocomplete="off" aria-label="조회할 회차">
+          <button class="btn primary" type="submit">조회</button>
+        </form>
+        <div class="quick-chips" id="quickRounds"></div>
+        <div id="roundResult"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>내 번호 전 회차 대조</h2><span class="hint">역대 전 회차</span></div>
+        <p class="hint">번호 6개를 고르면 1회부터 최신 회차까지 당첨번호와 모두 대조해 최고 등수와 일치 회차를 알려줍니다.</p>
+        <div class="num-grid num-grid-check" id="checkGrid"></div>
+        <div class="check-bar">
+          <span class="check-picked" id="checkPicked">선택 0 / 6</span>
+          <div class="check-btns">
+            <button class="btn primary" id="btnCheck" type="button">대조하기</button>
+            <button class="btn" id="btnCheckClear" type="button">지우기</button>
+          </div>
+        </div>
+        <div id="checkResult"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>최근 회차</h2><span class="hint" id="recentShown"></span></div>
+        <div class="draw-list" id="drawList"></div>
+        <button class="btn wide" id="btnMoreDraws" type="button">더 보기</button>
+      </div>
+    </section>
+
+    <!-- ===================== 보관함 ===================== -->
+    <section class="tab-panel" id="tab-saved" data-panel="saved" hidden>
+      <div class="card">
+        <div class="card-head"><h2>보관함</h2><span class="hint" id="savedCount"></span></div>
+        <div id="savedList"></div>
+        <div class="row-end"><button class="ghost-btn danger" id="btnClearSaved" type="button">보관함 전체 비우기</button></div>
+      </div>
+      <p class="fineprint fineprint-block">보관함은 이 브라우저의 localStorage에만 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라집니다.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="화면 이동">
+    <button class="tab-btn active" data-tab="recommend" type="button" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v.01M12 12v.01M12 17v.01"/></svg>
+      <span>추천</span>
+    </button>
+    <button class="tab-btn" data-tab="stats" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>분석</span>
+    </button>
+    <button class="tab-btn" data-tab="lookup" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span>조회</span>
+    </button>
+    <button class="tab-btn" data-tab="saved" type="button" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+      <span>보관함</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
