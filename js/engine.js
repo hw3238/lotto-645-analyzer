@@ -89,11 +89,12 @@
     var lows = lowCount(sorted);
     var decades = [0, 0, 0, 0, 0];
     var lasts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    var count32 = 0, i;
+    var count32 = 0, count1to12 = 0, i;
     for (i = 0; i < sorted.length; i++) {
       decades[decadeOf(sorted[i])]++;
       lasts[sorted[i] % 10]++;
       if (sorted[i] >= 32) count32++;
+      if (sorted[i] <= 12) count1to12++;
     }
     var maxDecade = 0, maxLastDigit = 0, decadeKinds = 0;
     for (i = 0; i < 5; i++) { if (decades[i] > maxDecade) maxDecade = decades[i]; if (decades[i] > 0) decadeKinds++; }
@@ -114,6 +115,7 @@
       maxDecade: maxDecade,
       maxLastDigit: maxLastDigit,
       count32: count32,
+      count1to12: count1to12,
       birthdayCount: sorted.length - count32, // 1~31 = 생일 번호대
       highCount: sorted.length - lows
     };
@@ -132,10 +134,13 @@
     if (!(g.decadeKinds >= 4)) v++;
     return v;
   }
-  /** 독식 최소화(저중복) 제약 5가지 */
+  /** 독식 최소화(저중복) 제약: 검증된 쏠림 회피(32~45 ≥3개 · 1~12 ≤2개) + 보기 좋은 취향 필터 */
   function antiViolations(g) {
     var v = 0;
+    // 데이터 검증 통과 (1~800회·801~1256회 양 구간 일관)
     if (!(g.count32 >= 3)) v++;
+    if (!(g.count1to12 <= 2)) v++;
+    // 취향 필터 (데이터상 독식 감소 근거 미입증 — 보기 좋은 조합 분산용)
     if (g.maxRun >= 3) v++;
     if (g.ap3) v++;
     if (g.maxDecade >= 4) v++;
@@ -164,8 +169,8 @@
     },
     anti: {
       key: 'anti', name: '독식 최소화형', en: 'ANTI-CROWD', idx: '04',
-      tagline: '32~45 집중 · 흔한 패턴 회피',
-      desc: '32~45 번호 3개 이상, 연속 3수·등차 3항·같은 구간 4개 이상·같은 끝수 4개 이상을 배제합니다. 많은 사람이 고르는 생일 번호대(1~31)를 덜어 당첨 시 1등 분배금을 지키는 설계입니다.'
+      tagline: '32~45 ≥3 · 1~12 ≤2 (1등 분배금 방어)',
+      desc: '검증 통과 기준인 32~45 번호 3개 이상 · 1~12 월 번호 2개 이하를 적용합니다(구간2 801~1256회 기준 1등 평균 14.04명·20.14억 → 11.33명·25.15억). 연속 3수·등차 3항·같은 구간 4개·같은 끝수 4개 제외는 취향 필터입니다. 모든 조합의 당첨 확률은 1/8,145,060으로 동일합니다.'
     }
   };
 

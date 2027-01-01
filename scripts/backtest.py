@@ -70,6 +70,7 @@ def game_stats(nums):
         "maxDecade": max(decades),
         "maxLastDigit": max(lasts),
         "count32": sum(1 for x in s if x >= 32),
+        "count1to12": sum(1 for x in s if x <= 12),
     }
 
 
@@ -91,6 +92,8 @@ def balanced_violations(g):
 def anti_violations(g):
     v = 0
     if not (g["count32"] >= 3):
+        v += 1
+    if not (g["count1to12"] <= 2):
         v += 1
     if g["maxRun"] >= 3:
         v += 1
